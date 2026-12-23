@@ -1,0 +1,1 @@
+export default function Home(){return(<main style={{padding:32,textAlign:"center"}}><h1 style={{color:"#C6A15B"}}>Birigas Barber</h1><p>Raul Soares · MG</p><a href="/agendar" style={{color:"#0B0B0D",background:"#C6A15B",padding:"14px 28px",borderRadius:999,fontWeight:700,textDecoration:"none"}}>Agendar horário</a></main>);}
