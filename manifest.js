@@ -1,0 +1,1 @@
+export default function manifest(){return{name:"Birigas Barber",short_name:"Birigas",start_url:"/agendar",display:"standalone",background_color:"#0B0B0D",theme_color:"#0B0B0D",icons:[{src:"/icon.svg",sizes:"any",type:"image/svg+xml"}]};}
