@@ -6,17 +6,20 @@ const gold="#C6A15B",card="#18181B",line="#2e2e33";
 const input={width:"100%",boxSizing:"border-box",padding:"15px 16px",borderRadius:14,border:`1px solid ${line}`,background:"#101013",color:"#fff",fontSize:16,outlineColor:gold};
 const label={display:"block",fontWeight:700,marginBottom:10,fontSize:15};
 const step={color:gold,fontWeight:800,marginRight:8};
-function nextDays(n){const out=[];const d=new Date();
- for(let i=0;i<n;i++){const x=new Date(d);x.setDate(d.getDate()+i);
-  out.push({iso:x.toLocaleDateString("en-CA"),dow:x.toLocaleDateString("pt-BR",{weekday:"short"}).replace(".",""),
-   day:x.getDate(),mon:x.toLocaleDateString("pt-BR",{month:"short"}).replace(".",""),sun:x.getDay()===0});}
+function monthDays(base){const y=base.getFullYear(),m=base.getMonth();
+ const first=new Date(y,m,1),last=new Date(y,m+1,0),today=new Date();today.setHours(0,0,0,0);
+ const out=Array.from({length:first.getDay()},()=>null);
+ for(let d=1;d<=last.getDate();d++){const x=new Date(y,m,d);
+  out.push({iso:x.toLocaleDateString("en-CA"),day:d,sun:x.getDay()===0,past:x<today});}
  return out;}
 export default function BookingFlow(){
  const [service,setService]=useState(SERVICES[0]);const [date,setDate]=useState("");
  const [slots,setSlots]=useState([]);const [loading,setLoading]=useState(false);const [time,setTime]=useState("");
  const [name,setName]=useState("");const [phone,setPhone]=useState("");
  const [payment,setPayment]=useState("pix");const [result,setResult]=useState(null);const [error,setError]=useState("");
- const days=useMemo(()=>nextDays(14),[]);
+ const [month,setMonth]=useState(()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),1);});
+ const days=useMemo(()=>monthDays(month),[month]);
+ const thisMonth=new Date();thisMonth.setDate(1);thisMonth.setHours(0,0,0,0);
  useEffect(()=>{if(!date)return;setTime("");setLoading(true);
   fetch(`/api/availability?date=${date}&service=${service.id}`).then(r=>r.json())
    .then(d=>setSlots(d.slots||[])).catch(()=>setSlots([])).finally(()=>setLoading(false));},[date,service]);
@@ -41,13 +44,20 @@ export default function BookingFlow(){
    </div></section>
   <section style={{background:card,border:`1px solid ${line}`,borderRadius:20,padding:18}}>
    <span style={label}><span style={step}>2</span>Escolha o dia</span>
-   <div style={{display:"flex",gap:8,overflowX:"auto",paddingBottom:6}}>
-    {days.map(d=>{const on=date===d.iso;return(
-     <button type="button" key={d.iso} disabled={d.sun} onClick={()=>setDate(d.iso)} aria-pressed={on}
-      style={{minWidth:62,padding:"10px 6px",borderRadius:16,cursor:d.sun?"not-allowed":"pointer",opacity:d.sun?.35:1,border:`2px solid ${on?gold:line}`,background:on?gold:"#101013",color:on?"#0B0B0D":"#fff"}}>
-      <small style={{display:"block",textTransform:"capitalize"}}>{d.sun?"fechado":d.dow}</small>
-      <strong style={{fontSize:20}}>{d.day}</strong><small style={{display:"block"}}>{d.mon}</small></button>);})}
+   <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:10}}>
+    <button type="button" disabled={month<=thisMonth} onClick={()=>setMonth(new Date(month.getFullYear(),month.getMonth()-1,1))}
+     style={{width:42,height:42,borderRadius:"50%",border:`1px solid ${line}`,background:"#101013",color:"#fff",fontSize:20,cursor:"pointer",opacity:month<=thisMonth?.3:1}}>‹</button>
+    <strong style={{textTransform:"capitalize",fontSize:17}}>{month.toLocaleDateString("pt-BR",{month:"long",year:"numeric"})}</strong>
+    <button type="button" onClick={()=>setMonth(new Date(month.getFullYear(),month.getMonth()+1,1))}
+     style={{width:42,height:42,borderRadius:"50%",border:`1px solid ${line}`,background:"#101013",color:"#fff",fontSize:20,cursor:"pointer"}}>›</button>
    </div>
+   <div style={{display:"grid",gridTemplateColumns:"repeat(7,1fr)",gap:6,textAlign:"center"}}>
+    {["dom","seg","ter","qua","qui","sex","sáb"].map(d=><small key={d} style={{color:"#a1a1aa",textTransform:"capitalize"}}>{d}</small>)}
+    {days.map((d,i)=>d===null?<span key={"e"+i}/>:
+     <button type="button" key={d.iso} disabled={d.sun||d.past} onClick={()=>setDate(d.iso)} aria-pressed={date===d.iso}
+      style={{aspectRatio:"1",borderRadius:12,cursor:d.sun||d.past?"not-allowed":"pointer",opacity:d.sun||d.past?.3:1,fontWeight:800,fontSize:16,border:`2px solid ${date===d.iso?gold:line}`,background:date===d.iso?gold:"#101013",color:date===d.iso?"#0B0B0D":"#fff"}}>{d.day}</button>)}
+   </div>
+   <p style={{color:"#71717a",fontSize:13,margin:"10px 0 0"}}>Domingo fechado · toque num dia pra ver os horários livres</p>
    {date&&<><p style={{color:"#d4d4d8",textTransform:"capitalize",margin:"14px 0 8px"}}>{dateLabel}</p>
    {loading?<p style={{color:"#a1a1aa"}}>Buscando horários livres…</p>
     :slots.length===0?<p style={{color:"#fca5a5"}}>Nenhum horário livre nesse dia. Escolha outro dia 👆</p>
