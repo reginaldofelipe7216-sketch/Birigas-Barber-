@@ -11,9 +11,14 @@ export default async function Admin(){
  const rows=bookings||[];const now=new Date();
  const recebido=rows.filter(b=>b.status==="concluido").reduce((a,b)=>a+b.price_cents,0);
  const pendente=rows.filter(b=>["pendente","confirmado"].includes(b.status)&&new Date(b.starts_at)>now).reduce((a,b)=>a+b.price_cents,0);
- return(<main style={{padding:24}}><h1 style={{color:"#C6A15B"}}>Birigas Barber — Painel</h1>
- <p>Recebido (concluídos): {brl(recebido)} · Pendente/projeção: {brl(pendente)}</p>
- <table><thead><tr><th>Data/hora</th><th>Cliente</th><th>Telefone</th><th>Serviço</th><th>Valor</th><th>Pagamento</th><th>Status</th></tr></thead>
+ return(<main className="bb-page"><div className="bb-wrap-wide">
+ <h1 className="bb-admin-title">BIRIGAS <span className="gold">BARBER</span> — Painel</h1>
+ <div className="bb-stats">
+  <div className="bb-stat"><small>Recebido (concluídos)</small><strong>{brl(recebido)}</strong></div>
+  <div className="bb-stat blue"><small>Pendente / projeção</small><strong>{brl(pendente)}</strong></div>
+ </div>
+ <div className="bb-table-wrap"><table className="bb-table"><thead><tr><th>Data/hora</th><th>Cliente</th><th>Telefone</th><th>Serviço</th><th>Valor</th><th>Pagamento</th><th>Status</th></tr></thead>
  <tbody>{rows.map(b=><tr key={b.id}><td>{new Date(b.starts_at).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"})}</td>
  <td>{b.clients?.name}</td><td>{b.clients?.phone}</td><td>{b.services?.name}</td><td>{brl(b.price_cents)}</td>
- <td>{b.payment_method}{b.payment_confirmed_at?" (confirmado)":" (pendente)"}</td><td>{b.status}</td></tr>)}</tbody></table></main>);}
+ <td>{b.payment_method}{b.payment_confirmed_at?" (confirmado)":" (pendente)"}</td><td>{b.status}</td></tr>)}</tbody></table></div>
+ </div></main>);}
